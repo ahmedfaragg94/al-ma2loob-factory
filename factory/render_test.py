@@ -69,7 +69,7 @@ def build_scene(a):
         sc.cycles.device = "CPU"
         sc.cycles.samples = a.samples
         sc.cycles.use_adaptive_sampling = True
-        sc.cycles.use_denoising = True
+        sc.cycles.use_denoising = False
         try:
             sc.cycles.denoiser = "OPENIMAGEDENOISE"
         except Exception:
