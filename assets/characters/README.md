@@ -1,9 +1,7 @@
 # Approved character artwork
 
-This folder is intentionally empty until the approved AL-MA2LOOB character reference is available as a usable asset.
+The 2D branch uses layered transparent PNGs cut from the exact owner-approved AL-MA2LOOB reference. Do not redraw or redesign the characters.
 
-For the first faithful 2D animation pass, add:
-- `adam.png`: full-body Adam, transparent RGBA background, front/3-quarter view, consistent proportions.
-- Prefer separate transparent layers (head, torso, left/right arms, left/right legs) if available, so the animation can move limbs without redrawing the design.
+For Adam, follow the layer package, rig manifest, canvas dimensions, and pivot instructions in `assets/characters/adam/README.md`.
 
-Do not substitute a newly invented design. The current 2D pipeline test draws a clearly labelled generic placeholder and is only for checking cloud rendering, video encoding, and Telegram delivery.
+The workflow will stop safely if the artwork or rig manifest is missing. It will not create a substitute character. Do not run the workflow until the owner approves the artwork and explicitly authorizes the cloud test.
