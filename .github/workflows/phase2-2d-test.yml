@@ -27,7 +27,7 @@ jobs:
       - name: Install 2D renderer and FFmpeg
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq python3-pil ffmpeg
+          sudo apt-get install -y -qq python3-pil python3-requests ffmpeg
           python3 --version
           ffmpeg -version | head -n 1
 
@@ -64,7 +64,6 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          python3 -m pip install --quiet requests
           python3 factory/send_telegram.py out/al-ma2loob-2d-test.mp4 \
             "AL-MA2LOOB 2D technical test (10s). Placeholder character only — NOT approved for publishing."
 
