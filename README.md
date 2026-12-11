@@ -1,19 +1,24 @@
-# AL-MA2LOOB - Phase 1 render test
+# AL-MA2LOOB - 2D cloud test branch
 
-Code only. No secrets, no personal data, no production files in this public repo.
+This branch introduces the 2D production path. The original 3D Phase 1 files and workflow are retained as a fallback; they are not used by the new 2D workflow.
 
-## Setup (once)
-1. Create a public repo and upload these files keeping the same folders.
-2. In the repo: Settings > Secrets and variables > Actions > New repository secret
-   - `TELEGRAM_BOT_TOKEN` (from BotFather)
-   - `TELEGRAM_CHAT_ID` (your chat id with the bot; send the bot a message first)
-3. Actions tab > `phase1-render-test` > Run workflow (samples = 16).
+## 2D technical test
+- GitHub Actions workflow: `.github/workflows/phase2-2d-test.yml`
+- Renderer: `factory/render_test_2d.py` (Pillow, no Blender and no 3D rendering)
+- Output: 10 seconds, 720x1280 portrait, 120 unique frames at 12 fps, encoded to 24 fps.
+- Delivery: sends the MP4 to Telegram using the existing `factory/send_telegram.py`.
 
-## What it measures
-- Install time, seconds per frame at 8/16/32 samples, full 60-frame render,
-  video size, estimated render minutes for a 30 s video (see the run Summary).
-- Optional: tick `try_eevee` to test Eevee through xvfb (experiment B).
+## Required repository secrets
+In Settings > Secrets and variables > Actions, configure:
+- `TELEGRAM_BOT_TOKEN`
+- `TELEGRAM_CHAT_ID`
 
-## Success criteria
-- 60 frames in 20 min or less, video under 10 MB, arrives vertical on Telegram,
-  no secret visible in logs.
+The workflow is manual-only (`workflow_dispatch`). It does not publish to TikTok, create paid resources, or run on pushes/PRs. Do not run it until the owner explicitly approves the test.
+
+## Important art limitation
+The current renderer draws a clearly labelled generic technical placeholder. It is only to validate cloud frame generation, encoding, and Telegram delivery. It is NOT the approved Adam design and must NOT be treated as a character approval or published content.
+
+The approved AL-MA2LOOB character artwork is not present in this repository. See `assets/characters/README.md` for the exact asset handoff expected before building the faithful character rig and animation.
+
+## Original 3D test
+The original `phase1-render-test` workflow and `factory/render_test.py` remain in this branch as a preserved fallback. The new 2D workflow does not call them.
