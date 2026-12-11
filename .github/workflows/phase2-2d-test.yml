@@ -1,0 +1,76 @@
+name: phase2-2d-test
+
+# Manual only. This workflow does not publish to TikTok.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase2-2d-test
+  cancel-in-progress: false
+
+jobs:
+  render-2d:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Mask chat id in logs
+        env:
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -n "$CHAT" ]; then echo "::add-mask::$CHAT"; fi
+
+      - name: Install 2D renderer and FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-pil ffmpeg
+          python3 --version
+          ffmpeg -version | head -n 1
+
+      - name: Render 10-second vertical 2D test
+        run: |
+          python3 factory/render_test_2d.py \
+            --out out/frames --frames 120 --width 720 --height 1280 \
+            --metrics out/metrics_2d.json
+          test "$(find out/frames -name 'frame_*.png' | wc -l)" -eq 120
+
+      - name: Encode vertical MP4
+        run: |
+          ffmpeg -y -loglevel error -framerate 12 -i out/frames/frame_%04d.png \
+            -vf "fps=24,format=yuv420p" -c:v libx264 -crf 22 -preset veryfast \
+            -movflags +faststart out/al-ma2loob-2d-test.mp4
+          ffprobe -v error -show_entries format=duration,size -of json out/al-ma2loob-2d-test.mp4
+
+      - name: Write run summary
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, os
+          d = json.load(open("out/metrics_2d.json"))
+          print("## AL-MA2LOOB 2D technical test")
+          print(f"- Engine: {d['engine']}")
+          print(f"- Frames: {d['frames_rendered']}")
+          print(f"- Resolution: {d['resolution'][0]}x{d['resolution'][1]}")
+          print(f"- Render seconds: {d['seconds']}")
+          print(f"- Art status: {d['art_status']}")
+          print("- This is a technical placeholder test, not an approved character preview.")
+          PY
+
+      - name: Send test to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python3 -m pip install --quiet requests
+          python3 factory/send_telegram.py out/al-ma2loob-2d-test.mp4 \
+            "AL-MA2LOOB 2D technical test (10s). Placeholder character only — NOT approved for publishing."
+
+      - name: Upload metrics
+        uses: actions/upload-artifact@v4
+        with:
+          name: al-ma2loob-2d-test-metrics
+          path: out/metrics_2d.json
+          retention-days: 7
