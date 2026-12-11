@@ -33,9 +33,9 @@ jobs:
 
       - name: Render 10-second vertical 2D test
         run: |
-          python3 factory/render_test_2d.py \
-            --out out/frames --frames 120 --width 720 --height 1280 \
-            --metrics out/metrics_2d.json
+          python3 factory/render_character_2d.py \
+            --assets assets/characters/adam --out out/frames --frames 120 \
+            --width 720 --height 1280 --metrics out/metrics_2d.json
           test "$(find out/frames -name 'frame_*.png' | wc -l)" -eq 120
 
       - name: Encode vertical MP4
@@ -56,7 +56,7 @@ jobs:
           print(f"- Resolution: {d['resolution'][0]}x{d['resolution'][1]}")
           print(f"- Render seconds: {d['seconds']}")
           print(f"- Art status: {d['art_status']}")
-          print("- This is a technical placeholder test, not an approved character preview.")
+          print("- This is an approved-artwork 2D animation test; not for publishing.")
           PY
 
       - name: Send test to Telegram
